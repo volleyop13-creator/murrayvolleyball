@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Murray Volleyball 2026 Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            overflow: hidden; /* Prevent scrolling */
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #171717; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #f97316; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-black text-white h-screen w-screen overflow-hidden">
+    <div id="root" class="h-full"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const Icon = ({ name, size = 14, className = "" }) => {
+            useEffect(() => { lucide.createIcons(); }, []);
+            return <i data-lucide={name} style={{ width: size, height: size }} className={className}></i>;
+        };
+
+        const scheduleData = [
+            { event: "Parents Meeting", date: "2026-02-19", day: "THU", location: "Home", type: "Admin" },
+            { event: "Tryouts", date: "2026-02-24", day: "TUE-WED", location: "Home", type: "Admin" },
+            { event: "Brighton @ Murray", date: "2026-03-05", day: "THU", location: "Home", type: "Game" },
+            { event: "MM Tourney (JV Only)", date: "2026-03-07", day: "SAT", location: "Away", transport: "Bus", type: "Tourney" },
+            { event: "Riverton Tourney (Var)", date: "2026-03-06", day: "FRI-SAT", location: "Away", type: "Tourney" },
+            { event: "Murray @ Springville", date: "2026-03-10", day: "TUE", location: "Away", type: "Game" },
+            { event: "East @ Murray", date: "2026-03-12", day: "THU", location: "Home", type: "Game" },
+            { event: "NSP Tourney (Varsity)", date: "2026-03-13", day: "FRI-SAT", location: "Away", transport: "Bus", type: "Tourney" },
+            { event: "Murray @ Cottonwood", date: "2026-03-17", day: "TUE", location: "Away", type: "Game" },
+            { event: "Murray @ Juan Diego", date: "2026-03-19", day: "THU", location: "Away", type: "Game" },
+            { event: "Murray @ Judge", date: "2026-03-31", day: "TUE", location: "Away", type: "Game" },
+            { event: "Park City @ Murray", date: "2026-04-01", day: "WED", location: "Home", type: "Game" },
+            { event: "Jordan @ Murray", date: "2026-04-02", day: "THU", location: "Home", type: "Game" },
+            { event: "Cottonwood @ Murray", date: "2026-04-03", day: "FRI", location: "Home", type: "Game" },
+            { event: "Murray @ Copper Hills", date: "2026-04-07", day: "TUE", location: "Away", type: "Game" },
+            { event: "NSP Tourney (JV)", date: "2026-04-11", day: "SAT", location: "Away", transport: "Bus", type: "Tourney" },
+            { event: "Juan Diego @ Murray", date: "2026-04-14", day: "TUE", location: "Home", type: "Game" },
+            { event: "Murray @ East", date: "2026-04-15", day: "WED", location: "Away", type: "Game" },
+            { event: "Murray @ Highland", date: "2026-04-16", day: "THU", location: "Away", type: "Game" },
+            { event: "Highland @ Murray", date: "2026-04-17", day: "FRI", location: "Home", type: "Game" },
+            { event: "Murray @ Park City", date: "2026-04-21", day: "TUE", location: "Away", transport: "Bus", type: "Game" },
+            { event: "Judge @ Murray", date: "2026-04-23", day: "THU", location: "Home", type: "Game" },
+            { event: "Murray @ Jordan", date: "2026-04-28", day: "TUE", location: "Away", type: "Game" },
+            { event: "Senior Night", date: "2026-04-30", day: "THU", location: "Home", type: "Admin" },
+        ];
+
+        const App = () => {
+            const months = ["02", "03", "04"];
+            const monthNames = { "02": "FEBRUARY", "03": "MARCH", "04": "APRIL" };
+
+            const formatDate = (dateStr) => {
+                const [_, m, d] = dateStr.split('-');
+                return d;
+            };
+
+            return (
+                <div className="h-screen flex flex-col p-4 sm:p-6 gap-4">
+                    {/* Compact Header */}
+                    <header className="flex flex-col sm:flex-row items-center justify-between border-b border-neutral-800 pb-4">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-orange-500 rounded flex items-center justify-center text-black">
+                                <Icon name="volleyball" size={28} />
+                            </div>
+                            <div>
+                                <h1 className="text-2xl font-black italic leading-none tracking-tighter">
+                                    MURRAY <span className="text-orange-500">VOLLEYBALL</span>
+                                </h1>
+                                <p className="text-[10px] text-neutral-500 font-bold tracking-[0.2em] uppercase">2026 Tentative Schedule</p>
+                            </div>
+                        </div>
+                        <div className="flex gap-4 mt-4 sm:mt-0 text-[10px] font-bold">
+                            <div className="flex items-center gap-1.5"><div className="w-2 h-2 bg-orange-500 rounded-full"></div> HOME</div>
+                            <div className="flex items-center gap-1.5"><div className="w-2 h-2 bg-neutral-700 rounded-full"></div> AWAY</div>
+                            <div className="flex items-center gap-1.5 text-orange-200"><Icon name="bus" size={10}/> BUS REQ.</div>
+                        </div>
+                    </header>
+
+                    {/* Dashboard Grid */}
+                    <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 min-h-0">
+                        {months.map(mKey => (
+                            <div key={mKey} className="flex flex-col min-h-0">
+                                <h2 className="text-xs font-black text-neutral-500 mb-2 px-1 flex items-center justify-between">
+                                    <span>{monthNames[mKey]}</span>
+                                    <span className="h-px bg-neutral-800 flex-1 ml-3"></span>
+                                </h2>
+                                <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-2">
+                                    {scheduleData.filter(i => i.date.split('-')[1] === mKey).map((item, idx) => (
+                                        <div key={idx} className={`group relative p-2 rounded flex items-center gap-3 border transition-all ${
+                                            item.location === 'Home' 
+                                            ? 'bg-neutral-900/50 border-orange-500/20 hover:border-orange-500/50' 
+                                            : 'bg-neutral-950 border-neutral-800 hover:border-neutral-700'
+                                        }`}>
+                                            {/* Date Box */}
+                                            <div className={`w-10 h-10 flex-shrink-0 rounded flex flex-col items-center justify-center ${
+                                                item.location === 'Home' ? 'bg-orange-500 text-black' : 'bg-neutral-800 text-neutral-400'
+                                            }`}>
+                                                <span className="text-[8px] font-black leading-none">{item.day.split('-')[0]}</span>
+                                                <span className="text-lg font-black leading-none">{formatDate(item.date)}</span>
+                                            </div>
+
+                                            {/* Content */}
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center justify-between gap-1">
+                                                    <h3 className={`text-xs font-bold truncate ${item.location === 'Home' ? 'text-white' : 'text-neutral-300'}`}>
+                                                        {item.event}
+                                                    </h3>
+                                                    {item.transport === 'Bus' && <Icon name="bus" size={10} className="text-orange-500 flex-shrink-0" />}
+                                                </div>
+                                                <div className="flex items-center gap-2 mt-0.5">
+                                                    <span className={`text-[9px] font-bold px-1 rounded ${
+                                                        item.type === 'Tourney' ? 'bg-blue-900/30 text-blue-400' : 
+                                                        item.type === 'Admin' ? 'bg-purple-900/30 text-purple-400' : 
+                                                        'text-neutral-500'
+                                                    }`}>
+                                                        {item.type}
+                                                    </span>
+                                                    {item.location === 'Home' && <span className="text-[9px] text-orange-500 font-black">HOME</span>}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Footer Info (Hidden on small screens if too cramped) */}
+                    <footer className="text-center pt-2 border-t border-neutral-900 flex justify-between items-center text-[9px] font-bold text-neutral-600">
+                        <p>MURRAY SPARTANS VOLLEYBALL © 2026</p>
+                        <div className="flex gap-4">
+                            <span>LAST UPDATED: FEB 18</span>
+                            <span className="text-orange-500">#SPARTANSTRONG</span>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
